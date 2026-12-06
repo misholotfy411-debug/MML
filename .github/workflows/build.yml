@@ -26,7 +26,7 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - uses: android-actions/setup-android@v3
+      # GitHub's ubuntu machine already has the Android SDK (ANDROID_HOME) — no setup step needed
 
       - name: Signing key
         env:

@@ -1,0 +1,34 @@
+MML Downloader — تطبيق أندرويد (APK)
+====================================
+التطبيق بيتبني أوتوماتيك على GitHub (ببلاش) — مش محتاج Android Studio.
+
+أول مرة (10 دقايق):
+1) اعمل حساب على github.com (لو مش عندك).
+2) اعمل ريبو جديد: زرار New ← الاسم: mml-downloader-android ← اختار Public ← Create repository.
+   (Public عشان التطبيق عند الفريق يقدر ينزّل التحديثات من غير باسورد. الكود مفيهوش أي حاجة سرية.)
+3) في صفحة الريبو: "uploading an existing file" ← اسحب كل اللي جوه الفولدر ده
+   (ما عدا فولدر _GITHUB_WORKFLOW) ← Commit changes.
+3ب) ملف البناء: في الريبو اضغط Add file ← Create new file ← في خانة الاسم اكتب بالظبط:
+       .github/workflows/build.yml
+    ← افتح _GITHUB_WORKFLOW\build.yml بالـNotepad ← انسخ كل اللي فيه والصقه ← Commit changes.
+4) حط الـ Secrets (من ملف "GitHub Secrets - سري.txt" في فولدر PRIVATE):
+   Settings ← Secrets and variables ← Actions ← New repository secret ← اعمل الاتنين.
+5) تبويب Actions ← Build Android APK ← Run workflow (أو ارفع أي تعديل).
+   بعد حوالي 5-10 دقايق: تبويب Releases ← هتلاقي MML_Downloader.apk
+6) ابعتلي اسم الريبو (مثلاً: myname/mml-downloader-android) عشان أحط زرار أندرويد في صفحة الفريق.
+
+لينك التحميل الثابت للفريق (بعد أول بناء):
+https://github.com/<اسمك>/mml-downloader-android/releases/latest/download/MML_Downloader.apk
+
+على الموبايل:
+- نزّل الـAPK ← افتحه ← لو سأل "Install unknown apps" اسمح للمتصفح ← Install.
+- الاستخدام: من تيك توك/فيسبوك/يوتيوب اضغط Share ← MML Downloader ← بيتحمّل علطول.
+- الفيديوهات في: Download/MML_Evidence/<المنصة>/<التاريخ>/ + سجل evidence_log.csv فيه SHA-256.
+
+التحديثات:
+- أنا بعدّل الكود ← انت ترفع الملفات المتغيرة على الريبو ← GitHub يبني APK جديد لوحده.
+- التطبيق عند الفريق بيلاقي النسخة الجديدة أول ما يفتح ← إشعار ← زرار "ثبّت التحديث".
+- تحديث إجباري: ارفع ملف فاضي اسمه MANDATORY مع التحديث.
+- محرك التحميل (yt-dlp) بيتحدّث لوحده من جوه التطبيق كل مرة يفتح.
+
+لو البناء فشل في Actions: صوّرلي الخطأ (اللون الأحمر) وأنا أصلحه.

@@ -1,0 +1,86 @@
+# ==================================================================
+#  MML Downloader — بناء الـAPK أوتوماتيك على GitHub (ببلاش)
+#  كل push على main: يبني APK موقّع ويرفعه في Releases باسم MML_Downloader.apk
+#  + android.json (رقم النسخة والبصمة) — التطبيق عند الفريق بيقراه ويحدّث نفسه.
+#  التحديث الإجباري: اعمل ملف اسمه MANDATORY في الريبو قبل الـpush.
+#  ملاحظات النسخة: اكتبها في RELEASE_NOTES.txt (أول سطر).
+# ==================================================================
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Signing key
+        env:
+          KS: ${{ secrets.MML_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/mml.jks"
+            echo "MML_KEYSTORE_PATH=$RUNNER_TEMP/mml.jks" >> "$GITHUB_ENV"
+          else
+            echo "::warning::MML_KEYSTORE_BASE64 secret is missing - APK will be debug-signed and updates will NOT install over it."
+          fi
+
+      - name: Build APK
+        env:
+          MML_KEYSTORE_PASSWORD: ${{ secrets.MML_KEYSTORE_PASSWORD }}
+          MML_KEY_PASSWORD: ${{ secrets.MML_KEYSTORE_PASSWORD }}
+          MML_KEY_ALIAS: mml
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace -PupdateRepo=${{ github.repository }}
+
+      - name: Version info (android.json)
+        id: v
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk MML_Downloader.apk
+          CODE=$(grep -oP 'versionCode\s*=\s*\K\d+' app/build.gradle.kts)
+          NAME=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts)
+          SHA=$(sha256sum MML_Downloader.apk | cut -d' ' -f1)
+          NOTES=$(head -n1 RELEASE_NOTES.txt 2>/dev/null || true)
+          MAND=false; [ -f MANDATORY ] && MAND=true
+          CODE="$CODE" NAME="$NAME" SHA="$SHA" NOTES="$NOTES" MAND="$MAND" REPO="${{ github.repository }}" python3 - <<'PY'
+          import json, os
+          json.dump({
+              "versionCode": int(os.environ["CODE"]),
+              "versionName": os.environ["NAME"],
+              "sha256": os.environ["SHA"],
+              "notes": os.environ.get("NOTES", ""),
+              "mandatory": os.environ["MAND"] == "true",
+              "apk": f"https://github.com/{os.environ['REPO']}/releases/latest/download/MML_Downloader.apk",
+          }, open("android.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+          PY
+          cat android.json
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.v.outputs.name }}
+          name: MML Downloader ${{ steps.v.outputs.name }}
+          make_latest: true
+          files: |
+            MML_Downloader.apk
+            android.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MML_Downloader-apk
+          path: MML_Downloader.apk

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- أيقونة: مربع بنفسجي/أزرق فيه حرف M -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M24,8h60a16,16 0,0 1,16 16v60a16,16 0,0 1,-16 16h-60a16,16 0,0 1,-16 -16v-60a16,16 0,0 1,16 -16z">
+        <aapt:attr xmlns:aapt="http://schemas.android.com/aapt" name="android:fillColor">
+            <gradient android:type="linear" android:startX="8" android:startY="8" android:endX="100" android:endY="100">
+                <item android:offset="0" android:color="#FF7B4DFF" />
+                <item android:offset="1" android:color="#FF3D8BFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M30,76V32h10l14,22 14,-22h10v44h-10V49l-14,21 -14,-21v27z" />
+</vector>
